@@ -1,1 +1,878 @@
 
+<!DOCTYPE html>
+<html lang="am" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>የድርጅት ስም | Company App</title>
+  <!-- Icons (Font Awesome) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #0f766e;      /* ዋና ቀለም (እስላማዊ አረንጓዴ/ቲል) */
+      --primary-dark: #0d5c56;
+      --accent: #d97706;       /* የድምቀት ቀለም (ወርቃማ) */
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --nav-height: 65px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: #0f172a;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* የሞባይል መተግበሪያ ፍሬም */
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(0,0,0,0.4);
+      overflow-x: hidden;
+    }
+
+    /* የገጽ መቆጣጠሪያ */
+    .screen {
+      display: none;
+      flex: 1;
+      padding-bottom: calc(var(--nav-height) + 20px);
+      animation: fadeIn 0.25s ease;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- 1. ከፍተኛ አሞሌ (Header) --- */
+    .top-header {
+      background: var(--primary);
+      color: white;
+      padding: 12px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .header-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 10px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .header-links button {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .header-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .logo-placeholder {
+      width: 38px;
+      height: 38px;
+      background: white;
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 12px;
+      overflow: hidden;
+    }
+    .logo-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-select {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 6px;
+      padding: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .lang-select option { color: #000; }
+    .btn-auth {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* --- ዋና ገጽ (Home) ባነር --- */
+    .hero-banner {
+      /* ባክግራውንድ ፎቶ ለማስገባት url('bg.jpg') ይተኩ */
+      background: linear-gradient(rgba(15,118,110,0.82), rgba(13,92,86,0.9)), url('https://via.placeholder.com/800x400?text=Company+Background') center/cover;
+      color: white;
+      padding: 28px 16px;
+      text-align: center;
+    }
+    .hero-banner h1 { font-size: 20px; margin-bottom: 6px; }
+    .hero-banner p { font-size: 13px; opacity: 0.9; margin-bottom: 14px; }
+    .btn-join {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 24px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    /* ክፍሎች (Sections) */
+    .section { padding: 14px; }
+    .section-title {
+      font-size: 15px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--primary-dark);
+    }
+
+    /* የቅርብ ጊዜ ስራዎች (Recent Works) */
+    .recent-works {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .work-card {
+      min-width: 130px;
+      background: var(--card);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .work-img {
+      height: 85px;
+      background: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #475569;
+    }
+    .work-card p { padding: 6px 8px; font-size: 12px; font-weight: 600; }
+
+    /* Mini Apps Grid */
+    .mini-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .mini-app-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .mini-app-card:active { transform: scale(0.95); }
+    .mini-app-card i {
+      font-size: 22px;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .mini-app-card span { font-size: 11px; font-weight: 600; display: block; }
+
+    /* --- 2. Short Videos Feed (After Login) --- */
+    .video-feed-container {
+      background: #000;
+      color: white;
+      min-height: calc(100vh - var(--nav-height));
+      position: relative;
+    }
+    .feed-top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(5px);
+    }
+    .video-post {
+      height: calc(100vh - var(--nav-height) - 52px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border-bottom: 2px solid #334155;
+      padding: 16px;
+    }
+    .video-placeholder-text {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      opacity: 0.6;
+    }
+    .video-actions-bar {
+      display: flex;
+      justify-content: space-around;
+      background: rgba(0,0,0,0.5);
+      padding: 10px;
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+    .video-actions-bar button {
+      background: none;
+      border: none;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .video-actions-bar button i { font-size: 18px; }
+
+    /* --- 3. Profile Screen --- */
+    .profile-cover {
+      height: 130px;
+      background: linear-gradient(135deg, var(--primary), #115e59);
+      position: relative;
+      padding: 12px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+    }
+    .profile-header-card {
+      background: var(--card);
+      margin: -40px 14px 14px;
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      position: relative;
+    }
+    .profile-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      border: 4px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: var(--primary);
+      margin-top: -48px;
+      margin-bottom: 8px;
+    }
+    .level-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #b45309;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+    .profile-stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .profile-stats strong { display: block; font-size: 16px; }
+    .profile-stats span { font-size: 11px; color: var(--muted); }
+
+    /* --- 4. Secondary Page Template (ለሁለተኛ ስክሪኖች) --- */
+    .subpage-header {
+      background: var(--primary);
+      color: white;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .subpage-header button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .placeholder-box {
+      background: var(--card);
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      margin: 14px;
+      color: var(--muted);
+    }
+
+    /* --- 5. Side Menu (Drawer) --- */
+    .drawer-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 100;
+      justify-content: center;
+    }
+    .drawer-overlay.open { display: flex; }
+    .drawer-panel {
+      width: 280px;
+      max-width: 80%;
+      background: white;
+      height: 100%;
+      margin-right: auto;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .drawer-item i { color: var(--primary); width: 20px; text-align: center; }
+
+    /* --- Bottom Navigation --- */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      height: var(--nav-height);
+      background: white;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 60;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .nav-btn i { font-size: 18px; }
+    .nav-btn.active { color: var(--primary); font-weight: bold; }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; margin-bottom: 4px; font-weight: 600; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+
+  <!-- ===================== የጎን መውጫ ሜኑ (Side Menu Drawer) ===================== -->
+  <div id="menuDrawer" class="drawer-overlay" onclick="toggleMenu(false)">
+    <div class="drawer-panel" onclick="event.stopPropagation()">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="txtMenuTitle">ሜኑ</h3>
+        <button onclick="toggleMenu(false)" style="border:none; background:none; font-size:20px; cursor:pointer;">&times;</button>
+      </div>
+      <div class="drawer-item" onclick="openSubPage('donate')"><i class="fa-solid fa-hand-holding-heart"></i> <span>Donate Us (ይለግሱን)</span></div>
+      <div class="drawer-item" onclick="openSubPage('docs')"><i class="fa-solid fa-file-pdf"></i> <span>All Documents & PDF Files</span></div>
+      <div class="drawer-item" onclick="openSubPage('allWorks')"><i class="fa-solid fa-briefcase"></i> <span>All Time Works File</span></div>
+      <div class="drawer-item" onclick="openSubPage('tasks')"><i class="fa-solid fa-list-check"></i> <span>Tasks ("Ihsan" Level)</span></div>
+      <div class="drawer-item" onclick="openSubPage('about')"><i class="fa-solid fa-circle-info"></i> <span>About Us (ስለ እኛ)</span></div>
+      <div class="drawer-item" onclick="openSubPage('news')"><i class="fa-solid fa-newspaper"></i> <span>News (ዜናዎች)</span></div>
+      <div class="drawer-item" onclick="openSubPage('programs')"><i class="fa-solid fa-calendar-check"></i> <span>Programs & Events</span></div>
+      <div class="drawer-item" onclick="openSubPage('feedback')"><i class="fa-solid fa-comment-dots"></i> <span>Feedback (አስተያየት)</span></div>
+      <div class="drawer-item" onclick="openSubPage('contact')"><i class="fa-solid fa-phone-volume"></i> <span>Contact Us (ያግኙን)</span></div>
+      <div class="drawer-item" onclick="logoutUser()" id="logoutMenuItem" style="display:none; color:#dc2626;">
+        <i class="fa-solid fa-right-from-bracket" style="color:#dc2626;"></i> <span>Logout (ውጣ)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 1. ዋና ገጽ (HOME SCREEN) ===================== -->
+  <div id="screen-home" class="screen active">
+    <header class="top-header">
+      <div class="header-links">
+        <div style="display:flex; gap:5px;">
+          <button onclick="openSubPage('about')" id="btnTopAbout">ስለ እኛ</button>
+          <button onclick="openSubPage('news')" id="btnTopNews">ዜና</button>
+          <button onclick="openSubPage('programs')" id="btnTopProg">ፕሮግራሞች</button>
+        </div>
+        <button onclick="openSubPage('notifications')"><i class="fa-solid fa-bell"></i></button>
+      </div>
+      <div class="header-main">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button onclick="toggleMenu(true)" style="background:none; border:none; color:white; font-size:20px; cursor:pointer;">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="brand-area">
+            <!-- ሎጎዎን እዚህ ያስገቡ -->
+            <div class="logo-placeholder">LOGO</div>
+            <div>
+              <div style="font-weight:bold; font-size:15px;" id="txtCompanyName">የድርጅት ስም</div>
+              <div style="font-size:10px; opacity:0.85;">Islamic Community & Media</div>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)">
+            <option value="am">አማ</option>
+            <option value="en">EN</option>
+            <option value="ar">عر</option>
+          </select>
+          <button class="btn-auth" id="topAuthBtn" onclick="openScreen('screen-auth')">ግባ / ተመዝገብ</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ባነር (Background Picture) -->
+    <div class="hero-banner">
+      <h1 id="txtHeroTitle">እንኳን በደህና መጡ</h1>
+      <p id="txtHeroSub">ተቀላቀሉን እና በተለያዩ ኢስላማዊና ማህበራዊ አገልግሎቶች ይሳተፉ።</p>
+      <button class="btn-join" onclick="openScreen('screen-auth')" id="txtJoinBtn">Join Us / ተቀላቀሉን</button>
+    </div>
+
+    <!-- የቅርብ ጊዜ ስራዎች (Recent Works) -->
+    <div class="section">
+      <div class="section-title">
+        <span id="txtRecentWorks">Recent Works (የቅርብ ጊዜ ስራዎች)</span>
+        <a href="javascript:void(0)" onclick="openSubPage('allWorks')" style="font-size:12px; color:var(--primary);">ሁሉንም ይመልከቱ</a>
+      </div>
+      <div class="recent-works">
+        <div class="work-card" onclick="openSubPage('allWorks')">
+          <div class="work-img">ፎቶ 1</div>
+          <p>የስራ ርዕስ 1</p>
+        </div>
+        <div class="work-card" onclick="openSubPage('allWorks')">
+          <div class="work-img">ፎቶ 2</div>
+          <p>የስራ ርዕስ 2</p>
+        </div>
+        <div class="work-card" onclick="openSubPage('allWorks')">
+          <div class="work-img">ፎቶ 3</div>
+          <p>የስራ ርዕስ 3</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mini Apps Grid -->
+    <div class="section">
+      <div class="section-title">
+        <span id="txtMiniApps">Mini Apps (ሚኒ አፖች)</span>
+      </div>
+      <div class="mini-apps-grid">
+        <div class="mini-app-card" onclick="openSubPage('quran')">
+          <i class="fa-solid fa-book-quran"></i>
+          <span>Quran & MP3</span>
+        </div>
+        <div class="mini-app-card" onclick="openSubPage('hadith')">
+          <i class="fa-solid fa-scroll"></i>
+          <span>Hadith & Daily</span>
+        </div>
+        <div class="mini-app-card" onclick="openSubPage('tasbih')">
+          <i class="fa-solid fa-fingerprint"></i>
+          <span>Dhikr & Tasbih</span>
+        </div>
+        <div class="mini-app-card" onclick="openSubPage('kitab')">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Kitabs PDF</span>
+        </div>
+        <div class="mini-app-card" onclick="openSubPage('qibla')">
+          <i class="fa-solid fa-compass"></i>
+          <span>Qibla & Azan</span>
+        </div>
+        <div class="mini-app-card" onclick="openSubPage('calendar')">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Calendar & Note</span>
+        </div>
+        <div class="mini-app-card" onclick="openSubPage('moreApps')" style="grid-column: span 3;">
+          <i class="fa-solid fa-shapes" style="display:inline; margin-right:6px; font-size:16px;"></i>
+          <span style="display:inline;">More Apps (TikTok, YouTube, Instagram, Facebook)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 2. LOGIN / REGISTER SCREEN ===================== -->
+  <div id="screen-auth" class="screen">
+    <div class="subpage-header">
+      <button onclick="openScreen('screen-home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h3>Login / Register (መግቢያ እና ምዝገባ)</h3>
+    </div>
+    <div class="card">
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button class="btn-primary" id="tabLoginBtn" onclick="switchAuthTab('login')">Login</button>
+        <button class="btn-primary" id="tabRegBtn" style="background:#cbd5e1; color:#1e293b;" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)">
+        <div class="form-group" id="nameField" style="display:none;">
+          <label>ሙሉ ስም (Full Name)</label>
+          <input type="text" placeholder="ስምዎን ያስገቡ" />
+        </div>
+        <div class="form-group">
+          <label>ስልክ ቁጥር ወይም ኢሜይል</label>
+          <input type="text" id="authEmail" placeholder="example@mail.com" required />
+        </div>
+        <div class="form-group">
+          <label>የይለፍ ቃል (Password)</label>
+          <input type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn-primary" id="authSubmitBtn">ግባ (Login)</button>
+      </form>
+      <div style="text-align:center; margin-top:12px;">
+        <a href="javascript:void(0)" onclick="openSubPage('forgotPassword')" style="font-size:12px; color:var(--primary);">የይለፍ ቃል ረስተዋል? (Forget Password?)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 3. SHORT VIDEOS FEED (After Login) ===================== -->
+  <div id="screen-videos" class="screen">
+    <div class="video-feed-container">
+      <div class="feed-top-bar">
+        <button onclick="openSubPage('createPost')" style="background:var(--accent); color:white; border:none; padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer;">
+          <i class="fa-solid fa-plus"></i> Create Post
+        </button>
+        <div style="display:flex; gap:8px;">
+          <button onclick="openSubPage('search')" style="background:rgba(255,255,255,0.2); color:white; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- ምሳሌ ቪዲዮ 1 -->
+      <div class="video-post">
+        <div class="video-placeholder-text">
+          <i class="fa-solid fa-circle-play" style="font-size:48px; margin-bottom:10px;"></i>
+          <p>Short Video Feed (Scroll ↑↓)</p>
+          <small>ቪዲዮዎች እዚህ ይታያሉ</small>
+        </div>
+        <div style="z-index:5;">
+          <h4>@post_owner</h4>
+          <p style="font-size:12px; opacity:0.85;">የቪዲዮ መግለጫ ጽሁፍ እዚህ ይቀመጣል...</p>
+          <div class="video-actions-bar">
+            <button onclick="openSubPage('comments')"><i class="fa-regular fa-comment"></i><span>Comment</span></button>
+            <button onclick="this.style.color='#ef4444'"><i class="fa-regular fa-heart"></i><span>Like</span></button>
+            <button onclick="openSubPage('share')"><i class="fa-solid fa-share"></i><span>Share</span></button>
+            <button onclick="openSubPage('ownerProfile')"><i class="fa-solid fa-user-plus"></i><span>Follow</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 4. CALL SCREEN (Video & Voice) ===================== -->
+  <div id="screen-calls" class="screen">
+    <div class="subpage-header">
+      <button onclick="openScreen('screen-home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h3>Video & Audio Calls</h3>
+    </div>
+    <div class="card" style="text-align:center;">
+      <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">የድምጽ እና የቪዲዮ ጥሪ ማድረጊያ (ከድምጽ/ቪዲዮ መቀየሪያ ጋር)</p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button class="btn-primary" onclick="openSubPage('activeCall')"><i class="fa-solid fa-phone"></i> Audio Call</button>
+        <button class="btn-primary" style="background:var(--accent);" onclick="openSubPage('activeCall')"><i class="fa-solid fa-video"></i> Video Call</button>
+      </div>
+    </div>
+    <div class="placeholder-box">የቅርብ ጊዜ የጥሪ ታሪክ (Call History) እዚህ ይገባል።</div>
+  </div>
+
+  <!-- ===================== 5. CHAT SCREEN (Private & Group) ===================== -->
+  <div id="screen-chat" class="screen">
+    <div class="subpage-header">
+      <button onclick="openScreen('screen-home')"><i class="fa-solid fa-arrow-left"></i></button>
+      <h3>Chats & Friends (Voice & Typing)</h3>
+    </div>
+    <div class="card" style="display:flex; gap:8px;">
+      <button class="btn-primary" onclick="openSubPage('privateChat')">Private Chat</button>
+      <button class="btn-primary" style="background:#334155;" onclick="openSubPage('groupChat')">Group Chat</button>
+      <button class="btn-primary" style="background:var(--accent);" onclick="openSubPage('friends')">Friends</button>
+    </div>
+    <div class="placeholder-box">የመልዕክት ዝርዝሮች፣ የድምጽ መልዕክት (Voice Note) እና የጽሁፍ ቻት እዚህ ይታያሉ።</div>
+  </div>
+
+  <!-- ===================== 6. PROFILE SCREEN (Me / My Profile) ===================== -->
+  <div id="screen-profile" class="screen">
+    <div class="profile-cover">
+      <button onclick="openSubPage('settings')" style="background:rgba(0,0,0,0.4); color:white; border:none; padding:6px 10px; border-radius:8px; cursor:pointer;">
+        <i class="fa-solid fa-gear"></i> Settings & Privacy
+      </button>
+    </div>
+    <div class="profile-header-card">
+      <div class="profile-avatar"><i class="fa-solid fa-user"></i></div>
+      <h3 id="profileNameDisplay">Customer Name</h3>
+      <p style="font-size:12px; color:var(--muted);">Biography / ስለራስዎ አጭር መግለጫ እዚህ ይቀመጣል</p>
+      <span class="level-badge"><i class="fa-solid fa-award"></i> Ihsan Level: 1 (Share, Post, Donate)</span>
+      <div class="profile-stats">
+        <div><strong>0</strong><span>Likes</span></div>
+        <div><strong>0</strong><span>Followers</span></div>
+        <div><strong>0</strong><span>Friends</span></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">All Posts / Post History</div>
+      <div class="placeholder-box" style="margin:0;">የተለጠፉ ጽሁፎች እና ቪዲዮዎች ታሪክ እዚህ ይታያል።</div>
+    </div>
+  </div>
+
+  <!-- ===================== 7. REUSABLE SECONDARY SCREEN (ሁለተኛ ስክሪን) ===================== -->
+  <div id="screen-subpage" class="screen">
+    <div class="subpage-header">
+      <button onclick="goBack()"><i class="fa-solid fa-arrow-left"></i></button>
+      <h3 id="subpageTitle">ርዕስ</h3>
+    </div>
+    <div id="subpageContent" class="placeholder-box">
+      <i class="fa-solid fa-layer-group" style="font-size:36px; margin-bottom:10px; color:var(--primary);"></i>
+      <h4 id="subpageHeading">የሁለተኛ ስክሪን ቦታ</h4>
+      <p id="subpageDesc" style="margin-top:8px; font-size:13px;">
+        ወደፊት ለዚህ ገጽ የሚሆኑ ጽሁፎች፣ ፎቶዎች፣ ሎጎ እና ዳታቤዝ ሊንኮች እዚህ ይገባሉ።
+      </p>
+    </div>
+  </div>
+
+  <!-- ===================== BOTTOM NAVIGATION BAR ===================== -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="openScreen('screen-home')">
+      <i class="fa-solid fa-house"></i>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" id="nav-videos" onclick="requireAuth('screen-videos')">
+      <i class="fa-solid fa-circle-play"></i>
+      <span>Videos</span>
+    </button>
+    <button class="nav-btn" id="nav-calls" onclick="requireAuth('screen-calls')">
+      <i class="fa-solid fa-phone"></i>
+      <span>Call</span>
+    </button>
+    <button class="nav-btn" id="nav-chat" onclick="requireAuth('screen-chat')">
+      <i class="fa-solid fa-comment-dots"></i>
+      <span>Chat</span>
+    </button>
+    <button class="nav-btn" id="nav-profile" onclick="requireAuth('screen-profile')">
+      <i class="fa-solid fa-user"></i>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+  // የመተግበሪያው ሁኔታ (State)
+  let isLoggedIn = localStorage.getItem('app_logged_in') === 'true';
+  let lastScreen = 'screen-home';
+
+  // የገጽ መቀየሪያ
+  function openScreen(screenId) {
+    const active = document.querySelector('.screen.active');
+    if (active && active.id !== 'screen-subpage') lastScreen = active.id;
+
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screenId).classList.add('active');
+
+    // Bottom Nav Highlight
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const navMap = {
+      'screen-home': 'nav-home',
+      'screen-videos': 'nav-videos',
+      'screen-calls': 'nav-calls',
+      'screen-chat': 'nav-chat',
+      'screen-profile': 'nav-profile'
+    };
+    if (navMap[screenId]) document.getElementById(navMap[screenId]).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  // ከመግባትዎ በፊት ማረጋገጫ (Alert: Please first register/login)
+  function requireAuth(targetScreen) {
+    if (!isLoggedIn) {
+      alert("እባክዎ መጀመሪያ ይመዝገቡ ወይም ይግቡ! / Please first register/login.");
+      openScreen('screen-auth');
+      return;
+    }
+    openScreen(targetScreen);
+  }
+
+  // የጎን ሜኑ መክፈቻ/መዝጊያ
+  function toggleMenu(open) {
+    document.getElementById('menuDrawer').classList.toggle('open', open);
+  }
+
+  // ለሁሉም ቁልፎች ሁለተኛ ስክሪን መክፈቻ (All buttons have another screen)
+  const subPageData = {
+    quran: { title: "Quran Reading & MP3", desc: "የቁርዓን ንባብ እና MP3 ድምጾች እዚህ ይገባሉ።" },
+    hadith: { title: "Hadith & Daily", desc: "ዕለታዊ ሀዲሶች እና ትምህርቶች እዚህ ይገባሉ።" },
+    tasbih: { title: "Dhikr, Dua & Tasbih", desc: "የዚክር፣ ዱዓ እና ተስቢህ መቁጠሪያ እዚህ ይገባል።" },
+    kitab: { title: "Islamic Kitabs PDF", desc: "የኢስላማዊ ኪታቦች PDF ፋይሎች እዚህ ይገባሉ።" },
+    qibla: { title: "Qibla, Prayer Time & Azan", desc: "ቂብላ አቅጣጫ፣ የሰላት ሰዓት እና አዛን MP3 አላርም።" },
+    calendar: { title: "Calendar & Notepad", desc: "ኢስላማዊ፣ የኢትዮጵያ እና የፈረንጆች ካላንደር ከማስታወሻ ጋር።" },
+    moreApps: { title: "More Apps", desc: "TikTok, YouTube, Instagram, Facebook ሊንኮች እዚህ ይገባሉ።" },
+    donate: { title: "Donate Us (ይለግሱን)", desc: "የድጋፍ/ልገሳ መረጃዎች እና የባንክ አካውንቶች።" },
+    docs: { title: "All Documents & PDF Files", desc: "ሁሉም ሰነዶች እና PDF ፋይሎች።" },
+    allWorks: { title: "All Time Works", desc: "የድርጅቱ የቀድሞ እና የአሁን ስራዎች ዝርዝር።" },
+    tasks: { title: "Tasks (Ihsan Level)", desc: "የደንበኞች ተግባራት እና የኢህሳን ደረጃ መጨመሪያ።" },
+    about: { title: "About Us (ስለ እኛ)", desc: "ስለ ድርጅቱ ሙሉ መረጃ (ከዳታቤዝ ጋር የሚገናኝ)።" },
+    news: { title: "News (ዜናዎች)", desc: "አዳዲስ ዜናዎች እና ማስታወቂያዎች።" },
+    programs: { title: "Programs & Events", desc: "የፕሮግራሞች እና ዝግጅቶች መረጃ።" },
+    feedback: { title: "Feedback (አስተያየት)", desc: "አስተያየት መላኪያ ቅጽ።" },
+    contact: { title: "Contact Us (ያግኙን)", desc: "ስልክ፣ ኢሜይል እና አድራሻ።" },
+    settings: { title: "Settings & Privacy", desc: "ሴቲንግ፣ ሴኩሪቲ እና ፕራይቬሲ ማስተካከያ።" },
+    createPost: { title: "Create Post", desc: "አዲስ ቪዲዮ ወይም ጽሁፍ መለጠፊያ ገጽ።" },
+    notifications: { title: "Notifications", desc: "አዳዲስ ማሳወቂያዎች።" },
+    search: { title: "Search", desc: "መፈለጊያ ገጽ።" }
+  };
+
+  function openSubPage(key) {
+    toggleMenu(false);
+    const info = subPageData[key] || { title: key, desc: "ለዚህ ክፍል የሚሆኑ ጽሁፎች፣ ፎቶዎች እና መረጃዎች እዚህ ይገባሉ።" };
+    document.getElementById('subpageTitle').textContent = info.title;
+    document.getElementById('subpageHeading').textContent = info.title;
+    document.getElementById('subpageDesc').textContent = info.desc;
+    openScreen('screen-subpage');
+  }
+
+  function goBack() {
+    openScreen(lastScreen || 'screen-home');
+  }
+
+  // Login / Register Tab
+  function switchAuthTab(mode) {
+    const isReg = mode === 'register';
+    document.getElementById('nameField').style.display = isReg ? 'block' : 'none';
+    document.getElementById('authSubmitBtn').textContent = isReg ? 'ተመዝገብ (Register)' : 'ግባ (Login)';
+    document.getElementById('tabLoginBtn').style.background = isReg ? '#cbd5e1' : 'var(--primary)';
+    document.getElementById('tabLoginBtn').style.color = isReg ? '#1e293b' : 'white';
+    document.getElementById('tabRegBtn').style.background = isReg ? 'var(--primary)' : '#cbd5e1';
+    document.getElementById('tabRegBtn').style.color = isReg ? 'white' : '#1e293b';
+  }
+
+  function handleAuthSubmit(e) {
+    e.preventDefault();
+    isLoggedIn = true;
+    localStorage.setItem('app_logged_in', 'true');
+    updateAuthUI();
+    openScreen('screen-videos'); // ከምዝገባ በኋላ ቀጥታ ወደ Short Videos Feed ይወስዳል
+  }
+
+  function logoutUser() {
+    isLoggedIn = false;
+    localStorage.removeItem('app_logged_in');
+    updateAuthUI();
+    toggleMenu(false);
+    openScreen('screen-home');
+  }
+
+  function updateAuthUI() {
+    document.getElementById('topAuthBtn').style.display = isLoggedIn ? 'none' : 'inline-block';
+    document.getElementById('logoutMenuItem').style.display = isLoggedIn ? 'flex' : 'none';
+  }
+
+  // ቋንቋ መቀየሪያ (አማርኛ፣ እንግሊዝኛ፣ አረብኛ)
+  const translations = {
+    am: { dir: 'ltr', company: 'የድርጅት ስም', heroTitle: 'እንኳን በደህና መጡ', heroSub: 'ተቀላቀሉን እና በተለያዩ አገልግሎቶች ይሳተፉ።', join: 'Join Us / ተቀላቀሉን', about: 'ስለ እኛ', news: 'ዜና', prog: 'ፕሮግራሞች' },
+    en: { dir: 'ltr', company: 'Company Name', heroTitle: 'Welcome to Our Community', heroSub: 'Join us and participate in our Islamic and social services.', join: 'Join Us', about: 'About', news: 'News', prog: 'Programs' },
+    ar: { dir: 'rtl', company: 'اسم المؤسسة', heroTitle: 'مرحباً بكم في مجتمعنا', heroSub: 'انضم إلينا وشارك في خدماتنا الإسلامية والاجتماعية.', join: 'انضم إلينا', about: 'معلومات عنا', news: 'الأخبار', prog: 'البرامج' }
+  };
+
+  function changeLanguage(lang) {
+    const t = translations[lang];
+    document.documentElement.dir = t.dir;
+    document.getElementById('txtCompanyName').textContent = t.company;
+    document.getElementById('txtHeroTitle').textContent = t.heroTitle;
+    document.getElementById('txtHeroSub').textContent = t.heroSub;
+    document.getElementById('txtJoinBtn').textContent = t.join;
+    document.getElementById('btnTopAbout').textContent = t.about;
+    document.getElementById('btnTopNews').textContent = t.news;
+    document.getElementById('btnTopProg').textContent = t.prog;
+  }
+
+  updateAuthUI();
+</script>
+</body>
+</html>
