@@ -1,1 +1,139 @@
 
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ኢህሳን ሙስሊም ወጣቶች</title>
+<style>
+:root{--g:#0F5C46;--g2:#1B6F57;--au:#F2C45A;--bg:#F4F8F6;--card:#fff;--ink:#17332B;--line:#D5E2DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Ethiopic',system-ui,sans-serif}
+#app{max-width:430px;margin:auto;min-height:100vh;padding-bottom:80px}
+button,input{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
+button{cursor:pointer}
+input{width:100%}
+.top{background:var(--g) center/cover;color:#fff;padding:14px}
+.top button{background:var(--g2);color:#fff;border:0}
+.top .au{background:var(--au);color:#2A2100}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.pad{padding:14px;display:grid;gap:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid button{min-height:72px;font-size:13px;padding:4px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.ph{width:100%;aspect-ratio:1;object-fit:cover;background:var(--line);border-radius:8px;display:grid;place-items:center;font-size:12px}
+h1{text-align:center;font-size:34px;margin:28px 0}
+h2{font-size:18px;margin:4px 0}
+.video{height:60vh;overflow-y:auto;scroll-snap-type:y mandatory;border-radius:14px}
+.clip{width:100%;height:100%;scroll-snap-align:start;background:#123B30;color:#fff;display:grid;place-items:center}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:auto;display:flex;gap:4px;padding:8px;background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;font-size:13px;padding:4px}
+.avatar{width:90px;height:90px;flex:0 0 90px;border-radius:50%;object-fit:cover;background:var(--au);color:#2A2100;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== 1. ፎቶዎች፦ በ'' መካከል የፎቶውን ስም ጻፍ፤ ምሳሌ 'photos/bg.jpg' ===== */
+const PHOTO={
+  background:'',
+  works:['','',''],
+  cover:'',
+  profile:''
+};
+/* ===== 2. ቪዲዮዎች፦ ምሳሌ 'videos/v1.mp4' ===== */
+const VIDEOS=['','',''];
+/* ===== 3. የእያንዳንዱ በተን ገጽ፦ html:'' ውስጥ ይዘትህን ጨምር =====
+   ምሳሌ፦ html:`<p>ጽሑፍ</p><img src="photos/a.jpg" width="100%">`
+   ንዑስ ገጽ ለመክፈት፦ <button data-go="page:አዲስ_ስም">ክፈት</button> እና እዚህ አዲስ_ስም ጨምር */
+const PAGES={
+  about:{title:'ስለ እኛ',html:''},
+  news:{title:'ዜና',html:''},
+  programs:{title:'ፕሮግራሞች',html:''},
+  quran:{title:'ቁርኣን',html:''},
+  hadith:{title:'ሐዲሥ',html:''},
+  kitab:{title:'ኪታቦች',html:''},
+  qibla:{title:'ቂብላ',html:''},
+  prayer:{title:'የሶላት ሰዓት',html:''},
+  calendar:{title:'ካላንደር',html:''},
+  more:{title:'ተጨማሪ',html:`<a href="https://www.tiktok.com">TikTok</a><a href="https://www.youtube.com">YouTube</a><a href="https://www.instagram.com">Instagram</a><a href="https://www.facebook.com">Facebook</a>`},
+  forgot:{title:'የይለፍ ቃል መመለሻ',html:''},
+  donate:{title:'ይለግሱ',html:''},
+  docs:{title:'ሰነዶችና PDF',html:''},
+  allworks:{title:'የተሠሩ ሥራዎች',html:''},
+  tasks:{title:'የኢሕሳን ደረጃ ተግባራት',html:''},
+  feedback:{title:'አስተያየት',html:''},
+  contact:{title:'ያግኙን',html:''},
+  post:{title:'ፖስት ፍጠር',html:''},
+  search:{title:'ፈልግ',html:''},
+  comments:{title:'አስተያየቶች',html:''},
+  share:{title:'አጋራ',html:''},
+  owner:{title:'የፖስቱ ባለቤት',html:''},
+  voicecall:{title:'የድምፅ ጥሪ',html:''},
+  videocall:{title:'የቪዲዮ ጥሪ',html:''},
+  private:{title:'የግል ቻት',html:''},
+  group:{title:'የቡድን ቻት',html:''},
+  settings:{title:'ቅንብርና ደህንነት',html:''}
+};
+
+/* ===== ከዚህ በታች ያለው የአሠራር ኮድ ነው ===== */
+const T={
+am:{menu:'ሜኑ',login:'ግባ / ተመዝገብ',join:'ተቀላቀሉን',works:'የቅርብ ሥራዎች',apps:'ሚኒ አፖች',soc:'ማኅበረሰብ',back:'ተመለስ',first:'እባክዎ መጀመሪያ ይመዝገቡ ወይም ይግቡ',top:['ስለ እኛ','ዜና','ፕሮግራሞች'],a:['ቁርኣን','ሐዲሥ','ዚክርና ዱዓ','ኪታቦች','ቂብላ','የሶላት ሰዓት','ካላንደር','ተጨማሪ'],s:['ቪዲዮ','ጥሪ','ቻት','ፕሮፋይል']},
+en:{menu:'Menu',login:'Login / Sign up',join:'Join us',works:'Recent works',apps:'Mini apps',soc:'Community',back:'Back',first:'Please register or log in first',top:['About us','News','Programs'],a:['Quran','Hadith','Dhikr & Dua','Kitabs','Qibla','Prayer times','Calendar','More'],s:['Videos','Call','Chat','Profile']},
+ar:{menu:'القائمة',login:'دخول / تسجيل',join:'انضم إلينا',works:'أعمالنا الأخيرة',apps:'التطبيقات',soc:'المجتمع',back:'رجوع',first:'يرجى التسجيل أو الدخول أولاً',top:['من نحن','الأخبار','البرامج'],a:['القرآن','الحديث','الأذكار','الكتب','القبلة','الصلاة','التقويم','المزيد'],s:['فيديو','اتصال','دردشة','ملفي']}
+};
+let lang='am',user=null,count=0,cur='home',past=[];
+const app=document.getElementById('app'),t=()=>T[lang];
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const b=(label,act,cls='')=>`<button class="${cls}" data-go="${act}">${label}</button>`;
+const img=(src,label,cls='ph')=>src?`<img class="${cls}" src="${src}" alt="${label}">`:`<div class="${cls}">${label}</div>`;
+const links=ids=>ids.map(id=>b(PAGES[id].title,'page:'+id)).join('');
+const page=(title,html)=>`<div class="top row">${b(t().back,'back')}<h2>${title}</h2></div><div class="pad">${html}</div>`;
+const nav=()=>`<nav>${b('ጥሪ','call')}${b('ቻት','chat')}${b('ጓደኞች','friends')}${b('እኔ','me')}${b('ቪዲዮ','feed')}</nav>`;
+const V={
+home:()=>`<div class="top" ${PHOTO.background?`style="background-image:linear-gradient(#0008,#0008),url('${PHOTO.background}')"`:''}>
+<div class="row">${['about','news','programs'].map((id,i)=>b(t().top[i],'page:'+id)).join('')}</div><br>
+<div class="row">${b('☰ '+t().menu,'menu')}${user?b(esc(user),'me','au'):b(t().login,'auth','au')}</div>
+<h1>ኢህሳን ሙስሊም ወጣቶች</h1>
+<div class="row">${b(t().join,user?'me':'auth')}${b('🌐 '+{am:'አማርኛ',en:'English',ar:'عربي'}[lang],'lang')}</div></div>
+<div class="pad"><h2>${t().works}</h2><div class="three">${PHOTO.works.map((p,i)=>img(p,'ፎቶ '+(i+1))).join('')}</div>
+<h2>${t().apps}</h2><div class="grid">${['quran','hadith','dhikr','kitab','qibla','prayer','calendar','more'].map((id,i)=>b(t().a[i],id==='dhikr'?id:'page:'+id)).join('')}</div>
+<h2>${t().soc}</h2><div class="grid">${['feed','call','chat','me'].map((id,i)=>b(t().s[i],id)).join('')}</div></div>`,
+auth:()=>page(t().login,`<input id="name" placeholder="ስም"><input placeholder="ስልክ ወይም ኢሜይል"><input type="password" placeholder="የይለፍ ቃል">${b('ግባ','enter')}${b('አዲስ መለያ ፍጠር','enter')}${b('የይለፍ ቃል ረሱ?','page:forgot')}<small>ይህ ናሙና ነው፤ እውነተኛ የይለፍ ቃል አያስገቡ።</small>`),
+menu:()=>page(t().menu,links(['donate','docs','allworks','tasks','feedback','contact'])),
+dhikr:()=>page(t().a[2],`<h1>${count}</h1>${b('سُبْحَانَ ٱللَّٰهِ (+1)','count')}${b('ዜሮ አድርግ','reset')}`),
+feed:()=>`<div class="pad"><div class="row">${links(['post','search'])}${b(t().back,'back')}</div>
+<div class="video">${VIDEOS.map((v,i)=>v?`<video class="clip" src="${v}" controls playsinline></video>`:`<div class="clip">▶ ቪዲዮ ${i+1}</div>`).join('')}</div>
+<div class="row">${links(['comments'])}${b('♡ ውደድ','like')}${links(['share','owner'])}</div></div>`+nav(),
+call:()=>page('ጥሪ',links(['voicecall','videocall']))+nav(),
+chat:()=>page('ቻት',links(['private','group']))+nav(),
+friends:()=>page('ጓደኞች','<p>ገና ጓደኛ አልጨመሩም።</p>'+links(['search']))+nav(),
+me:()=>page(esc(user),`${img(PHOTO.cover,'የጀርባ ፎቶ')}<div class="row">${img(PHOTO.profile,'ፎቶ','avatar')}${links(['settings'])}</div><p>አጭር የሕይወት ታሪክ</p><p>ደረጃ 1</p><p>0 ውደዳ፣ 0 ተከታይ፣ 0 ጓደኛ</p><h2>ፖስቶች</h2><div class="three">${'<div class="ph">ፖስት</div>'.repeat(6)}</div>${b('ውጣ','logout')}`)+nav()
+};
+function draw(){
+  if(cur.startsWith('page:')){
+    const p=PAGES[cur.slice(5)];
+    app.innerHTML=page(p?p.title:'አዲስ ገጽ',p&&p.html?p.html:'<p>ይህ ገጽ ገና በዝግጅት ላይ ነው።</p>');
+  }else app.innerHTML=V[cur]();
+}
+function go(to){
+  if(['feed','call','chat','friends','me'].includes(to)&&!user){alert(t().first);to='auth'}
+  past.push(cur);cur=to;draw();scrollTo(0,0);
+}
+app.addEventListener('click',e=>{
+  const el=e.target.closest('[data-go]');if(!el)return;
+  const a=el.dataset.go;
+  if(a==='lang'){lang={am:'en',en:'ar',ar:'am'}[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';draw()}
+  else if(a==='back'){cur=past.pop()||'home';if(!user&&['feed','call','chat','friends','me'].includes(cur))cur='home';draw()}
+  else if(a==='enter'){user=document.getElementById('name').value.trim()||'እንግዳ';past=['home'];cur='feed';draw()}
+  else if(a==='logout'){user=null;past=[];cur='home';draw()}
+  else if(a==='count'){count++;draw()}
+  else if(a==='reset'){count=0;draw()}
+  else if(a==='like'){el.textContent=el.textContent==='♡ ውደድ'?'♥ ተወደደ':'♡ ውደድ'}
+  else go(a);
+});
+draw();
+</script>
+</body>
+</html>
